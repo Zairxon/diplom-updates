@@ -59,6 +59,13 @@
   .f input{width:100%;height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fdfcfa;color:var(--text);outline:none}
   .f input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,120,12,.15);background:#fff}
   .hint{font-size:12px;color:var(--muted);margin:-2px 0 8px}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .presets button{border:1px solid var(--line);background:#fdfcfa;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--text)}
+  .presets button:hover{border-color:var(--accent)}
+  .presets button.on{background:var(--accent-2);border-color:var(--accent);font-weight:600}
+  canvas{cursor:pointer}
+  .f input.flash{animation:flash 1.2s ease}
+  @keyframes flash{0%,40%{border-color:var(--accent);box-shadow:0 0 0 4px rgba(232,120,12,.3)}100%{}}
 
   .deg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .deg button{border:2px solid var(--line);border-radius:10px;padding:10px 6px;justify-content:flex-start;text-align:center;line-height:1.3;cursor:pointer;font:inherit;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:var(--text)}
@@ -127,6 +134,7 @@
   <main>
     <section class="preview">
       <div class="canvas-wrap"><canvas id="cv" width="2480" height="1754"></canvas></div>
+      <div class="hint" style="margin:8px 2px 0" data-t="tapHint"></div>
       <div class="actions">
         <div class="folder-info"><span data-t="folder"></span>: <b id="folderName"></b></div>
         <button class="btn" id="pickFolder" data-t="chooseFolder"></button>
@@ -157,6 +165,16 @@
         <div class="hint" data-t="emptyHint"></div>
       </div>
 
+      <div class="sec" id="secSignBox">
+        <h3 data-t="secSign"></h3>
+        <div class="presets" id="posPresets"></div>
+        <div class="row">
+          <div class="f"><label data-t="pos1"></label><input id="pos1"></div>
+          <div class="f"><label data-t="pos2"></label><input id="pos2"></div>
+        </div>
+        <div class="f"><label data-t="signer"></label><input id="signer"></div>
+      </div>
+
       <div class="sec">
         <h3 data-t="secComp"></h3>
         <div class="f"><label data-t="sport"></label><input id="sport"></div>
@@ -171,15 +189,6 @@
         <h3 data-t="secHeader"></h3>
         <div class="f"><label data-t="org1"></label><input id="org1"></div>
         <div class="f"><label data-t="org2"></label><input id="org2"></div>
-      </div>
-
-      <div class="sec">
-        <h3 data-t="secSign"></h3>
-        <div class="row">
-          <div class="f"><label data-t="pos1"></label><input id="pos1"></div>
-          <div class="f"><label data-t="pos2"></label><input id="pos2"></div>
-        </div>
-        <div class="f"><label data-t="signer"></label><input id="signer"></div>
       </div>
 
       <div class="sec">
@@ -199,7 +208,7 @@
 </div></div>
 
 <script>
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 // Файл с последней версией: {"version":"1.0.1","url":"https://.../diplom.html"}
 const UPDATE_URL = 'https://raw.githubusercontent.com/Zairxon/diplom-updates/main/version.json';
 
@@ -228,9 +237,11 @@ const T = {
   secHeader:{uzl:'Tashkilot (sarlavha)',uzc:'Ташкилот (сарлавҳа)',ru:'Организатор (шапка)',en:'Organizer (header)'},
   org1:{uzl:'1-qator',uzc:'1-қатор',ru:'Строка 1',en:'Line 1'},
   org2:{uzl:'2-qator',uzc:'2-қатор',ru:'Строка 2',en:'Line 2'},
-  secSign:{uzl:'Imzo',uzc:'Имзо',ru:'Подпись',en:'Signature'},
-  pos1:{uzl:'Lavozim 1-qator',uzc:'Лавозим 1-қатор',ru:'Должность 1',en:'Position 1'},
-  pos2:{uzl:'Lavozim 2-qator',uzc:'Лавозим 2-қатор',ru:'Должность 2',en:'Position 2'},
+  secSign:{uzl:'Kim imzolaydi',uzc:'Ким имзолайди',ru:'Кто подписывает',en:'Who signs'},
+  presetSet:{uzl:'Lavozim: «{p}»',uzc:'Лавозим: «{p}»',ru:'Должность: «{p}»',en:'Position: “{p}”'},
+  tapHint:{uzl:'Diplomdagi matnni bosing — kerakli maydon ochiladi',uzc:'Дипломдаги матнни босинг — керакли майдон очилади',ru:'Нажмите на текст на дипломе — откроется нужное поле',en:'Tap any text on the diploma to edit its field'},
+  pos1:{uzl:'Lavozim 1-qator',uzc:'Лавозим 1-қатор',ru:'Должность, строка 1',en:'Position, line 1'},
+  pos2:{uzl:'Lavozim 2-qator',uzc:'Лавозим 2-қатор',ru:'Должность, строка 2',en:'Position, line 2'},
   signer:{uzl:'Imzo chekuvchi (I.Familiya)',uzc:'Имзо чекувчи (I.Familiya)',ru:'Кто подписывает (И.Фамилия)',en:'Signer (I.Surname)'},
   secImg:{uzl:'Rasmlar',uzc:'Расмлар',ru:'Изображения',en:'Images'},
   emblem:{uzl:'Gerb va bayroq',uzc:'Герб ва байроқ',ru:'Герб и флаг',en:'Emblem & flag'},
@@ -429,8 +440,11 @@ function draw(){
   // подпись
   drawImgFit(imgs.seal, BW/2, 612, 150, 150);
   ctx.textAlign = 'center'; ctx.fillStyle = '#1d1d1d';
-  ctx.font = fitFont(data.pos1 || '', 'bold', 17, SERIF, 220); ctx.fillText(data.pos1 || '', 298, 600);
-  ctx.font = fitFont(data.pos2 || '', 'bold', 17, SERIF, 220); ctx.fillText(data.pos2 || '', 298, 632);
+  const p1 = (data.pos1 || '').trim(), p2 = (data.pos2 || '').trim();
+  if (p1 && p2){
+    ctx.font = fitFont(p1, 'bold', 17, SERIF, 230); ctx.fillText(p1, 298, 600);
+    ctx.font = fitFont(p2, 'bold', 17, SERIF, 230); ctx.fillText(p2, 298, 632);
+  } else if (p1 || p2){ const one = p1 || p2; ctx.font = fitFont(one, 'bold', 17, SERIF, 230); ctx.fillText(one, 298, 632); }
   drawImgFit(imgs.sig, 572, 618, 150, 64);
   if (data.signer){ ctx.font = fitFont(data.signer, 'bold', 17, SERIF, 170); ctx.fillText(data.signer, 712, 632); }
   else { ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(650, 636); ctx.lineTo(775, 636); ctx.stroke(); }
@@ -447,7 +461,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   document.getElementById('langs').innerHTML = LANGS.map(([k, n]) => `<button class="chip${k === lang ? ' on' : ''}" data-l="${k}">${n}</button>`).join('');
   document.title = t('title');
-  renderImgs(); renderFolder();
+  renderImgs(); renderFolder(); if (typeof renderPresets === 'function') renderPresets();
   if (updateVer) document.querySelector('#updateBar span').textContent = t('update', {v:updateVer});
 }
 document.getElementById('langs').addEventListener('click', e => {
@@ -469,6 +483,57 @@ document.getElementById('nextBtn').onclick = () => {
   ['name','res'].forEach(k => { data[k] = ''; document.getElementById(k).value = ''; });
   save(); redraw(); document.getElementById('name').focus(); toast(t('cleared'), 'info');
 };
+
+/* ---------- Готовые должности ---------- */
+const POS_PRESETS = [
+  ['Boshqarma', 'boshlig‘i'],
+  ['Federatsiya', 'raisi'],
+  ['Federatsiya raisining', 'o‘rinbosari'],
+  ['Vazir', ''],
+  ['Vazirning birinchi', 'o‘rinbosari'],
+  ['Vazir', 'o‘rinbosari'],
+  ['Bosh hakam', ''],
+  ['Bosh murabbiy', ''],
+];
+const posLabel = ([a, b]) => (a + ' ' + b).trim();
+const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
+function renderPresets(){
+  const cur = posLabel([data.pos1 || '', data.pos2 || '']);
+  document.getElementById('posPresets').innerHTML = POS_PRESETS.map((p, i) =>
+    `<button data-p="${i}" class="${posLabel(p) === cur ? 'on' : ''}">${capFirst(posLabel(p))}</button>`).join('');
+}
+document.getElementById('posPresets').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const [a, c] = POS_PRESETS[+b.dataset.p];
+  data.pos1 = a; data.pos2 = c;
+  document.getElementById('pos1').value = a; document.getElementById('pos2').value = c;
+  save(); redraw(); renderPresets(); toast(t('presetSet', {p:posLabel([a, c])}), 'info');
+});
+['pos1','pos2'].forEach(id => document.getElementById(id).addEventListener('input', renderPresets));
+
+/* ---------- Нажатие на диплом открывает поле ---------- */
+function fieldAt(x, y){
+  if (y < 208) return 'org1';
+  if (y < 236) return 'org2';
+  if (y < 355) return 'deg';
+  if (y < 398) return 'sport';
+  if (y < 428) return 'comp';
+  if (y < 466) return x < 400 ? 'disc' : x < 600 ? 'dist' : 'res';
+  if (y < 510) return 'name';
+  if (y >= 648 && x < 330) return y < 666 ? 'date' : 'city';
+  if (y >= 570 && y < 648) return x < 420 ? (y < 612 ? 'pos1' : 'pos2') : x > 610 ? 'signer' : null;
+  return null;
+}
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * BW, y = (e.clientY - r.top) / r.height * BH;
+  const f = fieldAt(x, y); if (!f) return;
+  if (f === 'deg'){ document.getElementById('deg').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  const el = document.getElementById(f);
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(() => { el.focus({preventScroll:true}); el.select(); }, 350);
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+});
 
 /* ---------- Картинки ---------- */
 function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }

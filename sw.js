@@ -1,5 +1,5 @@
 // Сеть в первую очередь (чтобы обновления приходили сразу), кэш — если нет интернета.
-const CACHE = 'diplom-v1.2.0';
+const CACHE = 'diplom-v1.3.0';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
