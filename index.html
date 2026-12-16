@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diplom</title>
+<meta name="theme-color" content="#e8780c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f3ee; --panel:#ffffff; --line:#e7e1d8; --text:#2b2620; --muted:#8a8073;
+    --accent:#e8780c; --accent-2:#fff1e2; --danger:#d32f2f; --ok:#2e7d32; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#d9cfc2;border-radius:10px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:#c7b9a7}
+  *{scrollbar-color:#d9cfc2 transparent}
+
+  .app{display:flex;flex-direction:column;height:100%}
+  header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header{flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:700;flex:1;white-space:nowrap}
+  .hide{display:none!important}
+  .chips{display:flex;gap:4px;background:#f1ece5;padding:3px;border-radius:10px}
+  .chip{border:0;background:transparent;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+  .chip.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+  .update{display:none;align-items:center;gap:12px;background:var(--accent-2);border-bottom:1px solid #f3d2ad;padding:8px 18px;color:#8a4a06;font-weight:600}
+  .update.show{display:flex}
+  .update span{flex:1}
+
+  main{flex:1;display:flex;gap:18px;padding:18px;min-height:0}
+  .preview{flex:1.55;display:flex;flex-direction:column;min-width:0}
+  .canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  canvas{max-width:100%;max-height:100%;box-shadow:0 6px 24px rgba(0,0,0,.15);border-radius:4px}
+  .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+  .folder-info{flex:1;color:var(--muted);font-size:13px;min-width:200px}
+  .folder-info b{color:var(--text)}
+
+  aside{flex:1;min-width:340px;max-width:460px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px 16px 16px}
+  .sec{border-bottom:1px solid var(--line);padding:12px 0}
+  .sec:last-child{border-bottom:0}
+  .sec h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:end}
+  .row>.f{min-width:0}
+  .f{margin-bottom:9px}
+  .f label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+  .f input{width:100%;height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fdfcfa;color:var(--text);outline:none}
+  .f input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,120,12,.15);background:#fff}
+  .hint{font-size:12px;color:var(--muted);margin:-2px 0 8px}
+
+  .deg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .deg button{border:2px solid var(--line);border-radius:10px;padding:10px 6px;justify-content:flex-start;text-align:center;line-height:1.3;cursor:pointer;font:inherit;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:var(--text)}
+  .deg button i{width:34px;height:22px;border-radius:5px;display:block;border:1px solid rgba(0,0,0,.1)}
+  .deg button.on{border-color:var(--accent);background:var(--accent-2)}
+
+  .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+  .img{border:1px dashed #d6ccbf;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--muted);display:flex;flex-direction:column}
+  .img .btns{margin-top:auto}
+  .img .thumb{height:56px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+  .img .thumb img{max-height:56px;max-width:100%}
+  .img .thumb .ph{width:44px;height:44px;border-radius:50%;background:#f1ece5}
+  .img .name{font-weight:600;color:var(--text);margin-bottom:6px}
+  .img .btns{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+
+  .btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit;font-weight:600;font-size:13px}
+  .btn:hover{background:#faf7f2}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#d66c08}
+  .btn.sm{padding:4px 8px;font-size:12px;font-weight:500}
+  .btn.link{border:0;background:transparent;color:var(--danger);padding:4px 6px}
+
+  footer{padding:6px 18px;color:var(--muted);font-size:12px;text-align:right}
+
+  .toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+  .toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-width:380px;font-size:13px;animation:in .2s ease}
+  .toast.err{border-left-color:var(--danger)}
+  .toast.info{border-left-color:var(--accent)}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  input[type=file]{display:none}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(43,38,32,.35);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+  .modal h4{margin:0 0 10px;font-size:16px}
+  .modal ol{margin:0 0 16px;padding-left:20px;line-height:1.6}
+  .modal .btn{width:100%}
+
+  @media (max-width:960px){
+    html,body{height:auto}
+    .app{height:auto;min-height:100%}
+    main{flex-direction:column;padding:12px;gap:12px}
+    .canvas-wrap{flex:none;padding:8px}
+    aside{max-width:none;min-width:0;overflow:visible}
+    .actions{align-items:stretch}
+    .actions .btn{flex:1;line-height:1.25}
+    .folder-info{flex-basis:100%}
+  }
+  @media (max-width:520px){
+    header{padding:10px 12px;gap:10px}
+    .chips{width:100%;justify-content:space-between}
+    .chip{flex:1;padding:6px 4px;font-size:12px}
+    .deg button{font-size:12px;padding:8px 4px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 data-t="title"></h1>
+    <button class="btn primary sm hide" id="installBtn" data-t="install"></button>
+    <div class="chips" id="langs"></div>
+  </header>
+  <div class="update" id="updateBar"><span data-t="update"></span><button class="btn primary sm" id="updateBtn" data-t="updateBtn"></button></div>
+
+  <main>
+    <section class="preview">
+      <div class="canvas-wrap"><canvas id="cv" width="2480" height="1754"></canvas></div>
+      <div class="actions">
+        <div class="folder-info"><span data-t="folder"></span>: <b id="folderName"></b></div>
+        <button class="btn" id="pickFolder" data-t="chooseFolder"></button>
+        <button class="btn" id="nextBtn" data-t="next"></button>
+        <button class="btn hide" id="shareBtn" data-t="share"></button>
+        <button class="btn primary" id="saveBtn" data-t="save"></button>
+      </div>
+    </section>
+
+    <aside>
+      <div class="sec">
+        <h3 data-t="degree"></h3>
+        <div class="deg" id="deg">
+          <button data-d="1"><i style="background:radial-gradient(#fff8d6,#f2bd3c)"></i><span data-t="deg1"></span></button>
+          <button data-d="2"><i style="background:radial-gradient(#ffffff,#b5b5b5)"></i><span data-t="deg2"></span></button>
+          <button data-d="3"><i style="background:radial-gradient(#f6d5bd,#c4612a)"></i><span data-t="deg3"></span></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3 data-t="secAth"></h3>
+        <div class="f"><label data-t="name"></label><input id="name"></div>
+        <div class="row">
+          <div class="f"><label data-t="disc"></label><input id="disc" placeholder="K-1"></div>
+          <div class="f"><label data-t="dist"></label><input id="dist" inputmode="numeric" placeholder="500"></div>
+          <div class="f"><label data-t="res"></label><input id="res" placeholder="1:52.34"></div>
+        </div>
+        <div class="hint" data-t="emptyHint"></div>
+      </div>
+
+      <div class="sec">
+        <h3 data-t="secComp"></h3>
+        <div class="f"><label data-t="sport"></label><input id="sport"></div>
+        <div class="f"><label data-t="comp"></label><input id="comp"></div>
+        <div class="row">
+          <div class="f"><label data-t="date"></label><input id="date"></div>
+          <div class="f"><label data-t="city"></label><input id="city"></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3 data-t="secHeader"></h3>
+        <div class="f"><label data-t="org1"></label><input id="org1"></div>
+        <div class="f"><label data-t="org2"></label><input id="org2"></div>
+      </div>
+
+      <div class="sec">
+        <h3 data-t="secSign"></h3>
+        <div class="row">
+          <div class="f"><label data-t="pos1"></label><input id="pos1"></div>
+          <div class="f"><label data-t="pos2"></label><input id="pos2"></div>
+        </div>
+        <div class="f"><label data-t="signer"></label><input id="signer"></div>
+      </div>
+
+      <div class="sec">
+        <h3 data-t="secImg"></h3>
+        <div class="imgs" id="imgs"></div>
+        <div class="hint" style="margin-top:8px" data-t="imgHint"></div>
+      </div>
+    </aside>
+  </main>
+  <footer><span data-t="version"></span> <span id="ver"></span></footer>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="modal-bg" id="installModal"><div class="modal">
+  <h4 data-t="installTitle"></h4>
+  <ol id="installSteps"></ol>
+  <button class="btn primary" id="installOk" data-t="ok"></button>
+</div></div>
+
+<script>
+const APP_VERSION = '1.1.0';
+// Файл с последней версией: {"version":"1.0.1","url":"https://.../diplom.html"}
+const UPDATE_URL = 'https://raw.githubusercontent.com/Zairxon/diplom-updates/main/version.json';
+
+/* ---------- Хранилище (без падения, если запрещено) ---------- */
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+
+/* ---------- Переводы ---------- */
+const LANGS = [['uzl','O‘zbekcha'],['uzc','Ўзбекча'],['ru','Русский'],['en','English']];
+const T = {
+  title:{uzl:'Diplom yaratish',uzc:'Диплом яратиш',ru:'Создание диплома',en:'Diploma maker'},
+  degree:{uzl:'Daraja',uzc:'Даража',ru:'Степень',en:'Degree'},
+  deg1:{uzl:'I daraja · Oltin',uzc:'I даража · Олтин',ru:'I степень · Золото',en:'1st · Gold'},
+  deg2:{uzl:'II daraja · Kumush',uzc:'II даража · Кумуш',ru:'II степень · Серебро',en:'2nd · Silver'},
+  deg3:{uzl:'III daraja · Bronza',uzc:'III даража · Бронза',ru:'III степень · Бронза',en:'3rd · Bronze'},
+  secAth:{uzl:'Sportchi',uzc:'Спортчи',ru:'Спортсмен',en:'Athlete'},
+  name:{uzl:'Ism familiya',uzc:'Исм фамилия',ru:'Имя и фамилия',en:'Full name'},
+  disc:{uzl:'Dastur',uzc:'Дастур',ru:'Дисциплина',en:'Event'},
+  dist:{uzl:'Masofa, m',uzc:'Масофа, м',ru:'Дистанция, м',en:'Distance, m'},
+  res:{uzl:'Natija',uzc:'Натижа',ru:'Результат',en:'Result'},
+  emptyHint:{uzl:'Bo‘sh qoldirsangiz, qo‘lda yozish uchun chiziq qoladi',uzc:'Бўш қолдирсангиз, қўлда ёзиш учун чизиқ қолади',ru:'Если оставить пустым — на дипломе останется линия, чтобы вписать от руки',en:'Leave empty to keep a blank line for handwriting'},
+  secComp:{uzl:'Musobaqa',uzc:'Мусобақа',ru:'Соревнование',en:'Competition'},
+  sport:{uzl:'Sport turi qatori',uzc:'Спорт тури қатори',ru:'Строка с видом спорта',en:'Sport line'},
+  comp:{uzl:'Musobaqa nomi',uzc:'Мусобақа номи',ru:'Название соревнования',en:'Competition name'},
+  date:{uzl:'Sana',uzc:'Сана',ru:'Дата',en:'Date'},
+  city:{uzl:'Shahar',uzc:'Шаҳар',ru:'Город',en:'City'},
+  secHeader:{uzl:'Tashkilot (sarlavha)',uzc:'Ташкилот (сарлавҳа)',ru:'Организатор (шапка)',en:'Organizer (header)'},
+  org1:{uzl:'1-qator',uzc:'1-қатор',ru:'Строка 1',en:'Line 1'},
+  org2:{uzl:'2-qator',uzc:'2-қатор',ru:'Строка 2',en:'Line 2'},
+  secSign:{uzl:'Imzo',uzc:'Имзо',ru:'Подпись',en:'Signature'},
+  pos1:{uzl:'Lavozim 1-qator',uzc:'Лавозим 1-қатор',ru:'Должность 1',en:'Position 1'},
+  pos2:{uzl:'Lavozim 2-qator',uzc:'Лавозим 2-қатор',ru:'Должность 2',en:'Position 2'},
+  signer:{uzl:'Imzo chekuvchi (I.Familiya)',uzc:'Имзо чекувчи (I.Familiya)',ru:'Кто подписывает (И.Фамилия)',en:'Signer (I.Surname)'},
+  secImg:{uzl:'Rasmlar',uzc:'Расмлар',ru:'Изображения',en:'Images'},
+  emblem:{uzl:'Gerb',uzc:'Герб',ru:'Герб',en:'Emblem'},
+  seal:{uzl:'Muhr',uzc:'Муҳр',ru:'Печать',en:'Seal'},
+  sig:{uzl:'Imzo',uzc:'Имзо',ru:'Подпись',en:'Signature'},
+  upload:{uzl:'Yuklash',uzc:'Юклаш',ru:'Загрузить',en:'Upload'},
+  remove:{uzl:'Olib tashlash',uzc:'Олиб ташлаш',ru:'Убрать',en:'Remove'},
+  imgHint:{uzl:'PNG shaffof fon bilan eng yaxshi chiqadi. Rasmlar shu qurilmada eslab qolinadi.',uzc:'PNG шаффоф фон билан энг яхши чиқади. Расмлар шу қурилмада эслаб қолинади.',ru:'Лучше всего PNG с прозрачным фоном. Картинки запоминаются на этом устройстве.',en:'Transparent PNG works best. Images are remembered on this device.'},
+  folder:{uzl:'Saqlash papkasi',uzc:'Сақлаш папкаси',ru:'Папка для сохранения',en:'Save folder'},
+  noFolder:{uzl:'Tanlanmagan',uzc:'Танланмаган',ru:'Не выбрана',en:'Not selected'},
+  downloads:{uzl:'Yuklanmalar (Downloads)',uzc:'Юкланмалар (Downloads)',ru:'Загрузки (Downloads)',en:'Downloads'},
+  chooseFolder:{uzl:'Papkani tanlash',uzc:'Папкани танлаш',ru:'Выбрать папку',en:'Choose folder'},
+  next:{uzl:'Keyingi sportchi',uzc:'Кейинги спортчи',ru:'Следующий спортсмен',en:'Next athlete'},
+  save:{uzl:'JPEG saqlash',uzc:'JPEG сақлаш',ru:'Сохранить JPEG',en:'Save JPEG'},
+  saved:{uzl:'Diplom «{f}» fayli «{d}» papkasiga saqlandi',uzc:'Диплом «{f}» файли «{d}» папкасига сақланди',ru:'Диплом сохранён: файл «{f}» в папке «{d}»',en:'Diploma saved as “{f}” in folder “{d}”'},
+  downloaded:{uzl:'Diplom «{f}» Yuklanmalar papkasiga tushdi',uzc:'Диплом «{f}» Юкланмалар папкасига тушди',ru:'Диплом «{f}» скачан в папку «Загрузки»',en:'Diploma “{f}” downloaded to Downloads'},
+  saveErr:{uzl:'Diplomni saqlab bo‘lmadi: {e}',uzc:'Дипломни сақлаб бўлмади: {e}',ru:'Не удалось сохранить диплом: {e}',en:'Could not save the diploma: {e}'},
+  noApi:{uzl:'Bu brauzer papka tanlay olmaydi — fayl Yuklanmalarga tushadi. Chrome yoki Edge’da oching.',uzc:'Бу браузер папка танлай олмайди — файл Юкланмаларга тушади. Chrome ёки Edge’да очинг.',ru:'Этот браузер не умеет выбирать папку — файл попадёт в «Загрузки». Откройте файл в Chrome или Edge.',en:'This browser cannot pick a folder — files go to Downloads. Open in Chrome or Edge.'},
+  folderSet:{uzl:'Diplomlar endi «{d}» papkasiga saqlanadi',uzc:'Дипломлар энди «{d}» папкасига сақланади',ru:'Дипломы теперь сохраняются в папку «{d}»',en:'Diplomas will now be saved to “{d}”'},
+  denied:{uzl:'«{d}» papkasiga yozishga ruxsat berilmadi',uzc:'«{d}» папкасига ёзишга рухсат берилмади',ru:'Нет разрешения записывать в папку «{d}»',en:'No permission to write to “{d}”'},
+  cleared:{uzl:'Sportchi maydonlari tozalandi — keyingi diplomni to‘ldiring',uzc:'Спортчи майдонлари тозаланди — кейинги дипломни тўлдиринг',ru:'Поля спортсмена очищены — заполняйте следующий диплом',en:'Athlete fields cleared — fill in the next diploma'},
+  imgAdded:{uzl:'«{n}» rasmi diplomga qo‘yildi',uzc:'«{n}» расми дипломга қўйилди',ru:'Картинка «{n}» добавлена на диплом',en:'“{n}” image added to the diploma'},
+  imgRemoved:{uzl:'«{n}» rasmi diplomdan olindi',uzc:'«{n}» расми дипломдан олинди',ru:'Картинка «{n}» убрана с диплома',en:'“{n}” image removed from the diploma'},
+  imgBad:{uzl:'Bu faylni rasm sifatida ochib bo‘lmadi',uzc:'Бу файлни расм сифатида очиб бўлмади',ru:'Этот файл не удалось открыть как картинку',en:'This file could not be opened as an image'},
+  version:{uzl:'Versiya',uzc:'Версия',ru:'Версия',en:'Version'},
+  update:{uzl:'Yangilanish bor: {v}',uzc:'Янгиланиш бор: {v}',ru:'Есть обновление: {v}',en:'Update available: {v}'},
+  install:{uzl:'Ilovani o‘rnatish',uzc:'Иловани ўрнатиш',ru:'Установить приложение',en:'Install app'},
+  installTitle:{uzl:'Ilovani telefonga o‘rnatish',uzc:'Иловани телефонга ўрнатиш',ru:'Как установить приложение',en:'How to install the app'},
+  stepsIos:{uzl:'Safari pastidagi «Ulashish» tugmasini bosing|«Bosh ekranga» bandini tanlang|«Qo‘shish»ni bosing',uzc:'Safari пастидаги «Улашиш» тугмасини босинг|«Бош экранга» бандини танланг|«Қўшиш»ни босинг',ru:'Нажмите «Поделиться» внизу Safari|Выберите «На экран „Домой“»|Нажмите «Добавить»',en:'Tap Share at the bottom of Safari|Choose “Add to Home Screen”|Tap “Add”'},
+  stepsOther:{uzl:'Brauzer menyusini oching (⋮)|«Ilovani o‘rnatish» yoki «Bosh ekranga qo‘shish»ni tanlang|«O‘rnatish»ni bosing',uzc:'Браузер менюсини очинг (⋮)|«Иловани ўрнатиш» ёки «Бош экранга қўшиш»ни танланг|«Ўрнатиш»ни босинг',ru:'Откройте меню браузера (⋮)|Выберите «Установить приложение» или «Добавить на главный экран»|Нажмите «Установить»',en:'Open the browser menu (⋮)|Choose “Install app” or “Add to Home screen”|Tap “Install”'},
+  openingSite:{uzl:'Ilova sayti ochilmoqda — u yerda «Ilovani o‘rnatish»ni bosing',uzc:'Илова сайти очилмоқда — у ерда «Иловани ўрнатиш»ни босинг',ru:'Открываю сайт приложения — там снова нажмите «Установить приложение»',en:'Opening the app site — tap “Install app” there'},
+  installed:{uzl:'Ilova o‘rnatildi — bosh ekrandan oching',uzc:'Илова ўрнатилди — бош экрандан очинг',ru:'Приложение установлено — открывайте его с главного экрана',en:'App installed — open it from your home screen'},
+  ok:{uzl:'Tushunarli',uzc:'Тушунарли',ru:'Понятно',en:'Got it'},
+  share:{uzl:'Ulashish',uzc:'Улашиш',ru:'Поделиться',en:'Share'},
+  shared:{uzl:'Diplom «{f}» ulashildi',uzc:'Диплом «{f}» улашилди',ru:'Диплом «{f}» отправлен',en:'Diploma “{f}” shared'},
+  updateBtn:{uzl:'Yangilash',uzc:'Янгилаш',ru:'Обновить',en:'Update'},
+};
+let lang = store.get('diplom.lang') || 'uzl';
+const t = (k, p={}) => (T[k]?.[lang] ?? k).replace(/\{(\w+)\}/g, (_, n) => p[n] ?? '');
+
+/* ---------- Данные ---------- */
+const FIELDS = ['name','disc','dist','res','sport','comp','date','city','org1','org2','pos1','pos2','signer'];
+const DEFAULTS = {
+  degree:'1', name:'', disc:'', dist:'', res:'',
+  sport:'Sportning baydarka va kanoeda eshkak eshish turi bo‘yicha',
+  comp:'Samarqand viloyati chempionati sovrindori',
+  date:new Date().getFullYear()+' yil', city:'Samarqand shahri',
+  org1:'O‘ZBEKISTON RESPUBLIKASI',
+  org2:'SAMARQAND VILOYATI SPORT BOSHQARMASI',
+  pos1:'Boshqarma', pos2:'boshlig‘i', signer:''
+};
+let data = Object.assign({}, DEFAULTS, JSON.parse(store.get('diplom.data') || '{}'));
+const imgs = {emblem:null, seal:null, sig:null};
+let dirHandle = null;
+let updateUrl = null, updateVer = null;
+
+/* ---------- IndexedDB (папка и картинки) ---------- */
+const idb = (() => {
+  let dbp;
+  const db = () => dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('diplom', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => {
+    const s = d.transaction('kv', mode).objectStore('kv'); const r = fn(s);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); };
+  return { get:k => tx('readonly', s => s.get(k)), set:(k,v) => tx('readwrite', s => s.put(v,k)), del:k => tx('readwrite', s => s.delete(k)) };
+})();
+
+/* ---------- Тосты ---------- */
+function toast(msg, kind='ok'){
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+/* ---------- Рисование диплома ---------- */
+const cv = document.getElementById('cv'); const ctx = cv.getContext('2d');
+const BW = 1000, BH = BW * cv.height / cv.width;
+const PALETTE = {
+  '1':{c:'#fffbe3', m:'#fde9a3', e:'#f3b938'},
+  '2':{c:'#ffffff', m:'#ececec', e:'#a9a9a9'},
+  '3':{c:'#f9e2d2', m:'#e6a57c', e:'#bf5a22'},
+};
+const ROMAN = {'1':'I','2':'II','3':'III'};
+const ICONS_L = ['🤼','🤾','🏌️','🏊','🤽','🏐','🤸','🏋️','🥊','🚣'];
+const ICONS_R = ['🏑','🤸‍♀️','⚽','🥋','🏸','🏓','🏊‍♂️','🚴','🏐','🤺'];
+const SERIF = '"Times New Roman", Times, serif';
+const DECO = 'Cinzel, Georgia, serif';
+
+function orangeGrad(y0, y1){
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0,'#ffd34d'); g.addColorStop(.55,'#ff9800'); g.addColorStop(1,'#e8600c');
+  return g;
+}
+function spaced(text, x, y, font, spacing, fill, stroke, lw){
+  ctx.save(); ctx.font = font; ctx.letterSpacing = spacing + 'px';
+  const w = ctx.measureText(text).width - spacing;
+  ctx.textAlign = 'left'; const sx = x - w/2;
+  ctx.shadowColor = 'rgba(80,30,0,.28)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1.5;
+  ctx.fillStyle = fill; ctx.fillText(text, sx, y);
+  ctx.shadowColor = 'transparent';
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeText(text, sx, y); }
+  ctx.restore();
+}
+function fitFont(text, weight, size, family, maxW){
+  let s = size; ctx.font = `${weight} ${s}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 8){ s -= .5; ctx.font = `${weight} ${s}px ${family}`; }
+  return ctx.font;
+}
+function center(text, y, font, color='#1d1d1d', maxW=760){
+  if (!text) return;
+  const m = font.match(/^(.*?)(\d+(?:\.\d+)?)px (.*)$/);
+  ctx.font = m ? fitFont(text, m[1].trim(), +m[2], m[3], maxW) : font;
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(text, BW/2, y);
+}
+function roundRect(x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+}
+function drawImgFit(img, cx, cy, mw, mh){
+  if (!img) return;
+  const k = Math.min(mw / img.width, mh / img.height);
+  const w = img.width * k, h = img.height * k;
+  ctx.drawImage(img, cx - w/2, cy - h/2, w, h);
+}
+function star(cx, cy, r){
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i * Math.PI/5, rr = i % 2 ? r * .45 : r;
+    ctx.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
+  ctx.closePath(); ctx.fill();
+}
+// Развевающийся флаг: полотнище режется на тонкие вертикальные полоски,
+// у каждой свой сдвиг, высота (перспектива) и свет/тень складки.
+function drawRibbon(){
+  const x0 = 236, x1 = 764, top = 76;
+  const STR = [['#0099b5',22],['#ce1126',2],['#ffffff',20],['#ce1126',2],['#1eb53a',22]];
+  const H = STR.reduce((a, s) => a + s[1], 0);
+  const geo = x => {
+    const u = (x - x0) / (x1 - x0), ph = u * Math.PI * 2 * 1.75 + .9;
+    const sc = 1 + .09 * Math.cos(ph);
+    // края слегка подняты, как у ленты на образце
+    const lift = -7 * Math.pow(Math.abs(u - .5) * 2, 2.2);
+    return { y: top + 7 * Math.sin(ph) + lift + (1 - sc) * H / 2, sc, light: Math.cos(ph) };
+  };
+  // мягкая тень под флагом
+  ctx.save(); ctx.filter = 'blur(3px)'; ctx.fillStyle = 'rgba(70,40,0,.28)';
+  ctx.beginPath();
+  for (let x = x0; x <= x1; x += 2){ const g = geo(x); ctx.lineTo(x + 2, g.y + 4); }
+  for (let x = x1; x >= x0; x -= 2){ const g = geo(x); ctx.lineTo(x + 2, g.y + H * g.sc + 5); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  const step = .6;
+  for (let x = x0; x <= x1; x += step){
+    const g = geo(x); let y = g.y;
+    for (const [c, h] of STR){ ctx.fillStyle = c; ctx.fillRect(x, y, step + .35, h * g.sc + .3); y += h * g.sc; }
+    const L = g.light;
+    ctx.fillStyle = L > 0 ? `rgba(255,255,255,${.22 * L})` : `rgba(0,0,0,${.26 * -L})`;
+    ctx.fillRect(x, g.y, step + .35, H * g.sc);
+  }
+  // полумесяц и 12 звёзд у древка
+  const cx = x0 + 24, g = geo(cx), bh = 22 * g.sc, cy = g.y + bh / 2;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, bh * .36, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0099b5'; ctx.beginPath(); ctx.arc(cx + bh * .13, cy - bh * .02, bh * .31, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  [[3, 0], [4, 1], [5, 2]].forEach(([n, row]) => { for (let i = 0; i < n; i++){
+    const sx = cx + bh * .55 + (5 - n) * bh * .13 + i * bh * .26;
+    const gs = geo(sx); star(sx, gs.y + bh * .2 + row * bh * .28, bh * .085); } });
+}
+function drawIcons(x, list){
+  list.forEach((ic, i) => {
+    const y = 57 + i * 61.5, s = 38;
+    ctx.save();
+    roundRect(x, y, s, s, 6); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = '#2a2a2a'; ctx.stroke();
+    ctx.filter = 'grayscale(1) contrast(1.6) brightness(.85)';
+    ctx.font = '26px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#000'; ctx.fillText(ic, x + s/2, y + s/2 + 1.5);
+    ctx.restore();
+  });
+}
+// Строка с полями для заполнения: части [{text} | {value, min}]
+function fieldRow(parts, y, baseSize, maxW=780){
+  let size = baseSize, total;
+  const measure = () => {
+    total = 0;
+    for (const p of parts){
+      if (p.text !== undefined){ ctx.font = `bold ${size}px ${SERIF}`; p.w = ctx.measureText(p.text).width; }
+      else { ctx.font = `italic bold ${size * (p.scale||1.08)}px ${SERIF}`; p.w = Math.max(p.min * size / baseSize, ctx.measureText(p.value).width + 24); }
+      total += p.w;
+    }
+  };
+  measure(); while (total > maxW && size > 10){ size -= .5; measure(); }
+  let x = BW/2 - total/2;
+  ctx.textAlign = 'center';
+  for (const p of parts){
+    if (p.text !== undefined){ ctx.font = `bold ${size}px ${SERIF}`; ctx.fillStyle = '#1d1d1d'; ctx.fillText(p.text, x + p.w/2, y); }
+    else {
+      ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = .9;
+      ctx.beginPath(); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + p.w - 4, y + 4); ctx.stroke();
+      if (p.value){ ctx.font = `italic bold ${size * (p.scale||1.08)}px ${SERIF}`; ctx.fillStyle = '#10204a'; ctx.fillText(p.value, x + p.w/2, y); }
+    }
+    x += p.w;
+  }
+}
+function draw(){
+  const s = cv.width / BW;
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  const P = PALETTE[data.degree];
+  // фон
+  const g = ctx.createRadialGradient(BW/2, BH*.42, 40, BW/2, BH/2, BW*.62);
+  g.addColorStop(0, P.c); g.addColorStop(.55, P.m); g.addColorStop(1, P.e);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, BW, BH);
+  // красная рамка
+  ctx.save(); roundRect(28, 22, BW - 56, BH - 44, 34);
+  ctx.lineWidth = 4; ctx.strokeStyle = '#e3171b'; ctx.shadowColor = 'rgba(120,0,0,.35)'; ctx.shadowBlur = 4; ctx.stroke(); ctx.restore();
+  drawIcons(44, ICONS_L); drawIcons(BW - 44 - 38, ICONS_R);
+  // лента и герб
+  drawRibbon();
+  drawImgFit(imgs.emblem, BW/2, 100, 175, 160);
+  // шапка
+  center((data.org1||'').toUpperCase(), 196, `19px Arial, sans-serif`, '#222', 600);
+  center((data.org2||'').toUpperCase(), 221, `19px Arial, sans-serif`, '#222', 600);
+  // DIPLOM
+  spaced('DIPLOM', BW/2, 300, `700 88px ${DECO}`, 30, orangeGrad(232, 300), '#8a3c00', 1.4);
+  spaced(`${ROMAN[data.degree]}-DARAJALI`, BW/2, 343, `900 36px ${DECO}`, 2, orangeGrad(315, 343), '#8a3c00', .9);
+  // текст
+  center(data.sport, 386, `bold 21px ${SERIF}`, '#1d1d1d', 700);
+  center(data.comp, 415, `bold 21px ${SERIF}`, '#1d1d1d', 700);
+  fieldRow([{value:data.disc, min:90}, {text:' dasturida   '}, {value:data.dist, min:90}, {text:' metr masofada   '}, {value:data.res, min:100}, {text:' natijasini'}], 452, 20);
+  fieldRow([{text:'ko‘rsatgan '}, {value:data.name, min:470, scale:1.25}], 490, 20, 720);
+  spaced('TAQDIRLANADI', BW/2, 545, `700 25px ${DECO}`, 7, orangeGrad(525, 545), '#8a3c00', .6);
+  // подпись
+  drawImgFit(imgs.seal, BW/2, 612, 150, 150);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#1d1d1d';
+  ctx.font = fitFont(data.pos1 || '', 'bold', 17, SERIF, 220); ctx.fillText(data.pos1 || '', 298, 600);
+  ctx.font = fitFont(data.pos2 || '', 'bold', 17, SERIF, 220); ctx.fillText(data.pos2 || '', 298, 632);
+  drawImgFit(imgs.sig, 572, 618, 150, 64);
+  if (data.signer){ ctx.font = fitFont(data.signer, 'bold', 17, SERIF, 170); ctx.fillText(data.signer, 712, 632); }
+  else { ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(650, 636); ctx.lineTo(775, 636); ctx.stroke(); }
+  // дата
+  ctx.textAlign = 'left'; ctx.font = `italic bold 13.5px ${SERIF}`; ctx.fillStyle = '#1d1d1d';
+  if (data.date) ctx.fillText(data.date, 100, 660);
+  if (data.city) ctx.fillText(data.city, 100, 677);
+}
+let raf = 0; const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+
+/* ---------- Интерфейс ---------- */
+function applyLang(){
+  document.documentElement.lang = lang === 'uzc' || lang === 'uzl' ? 'uz' : lang;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.getElementById('langs').innerHTML = LANGS.map(([k, n]) => `<button class="chip${k === lang ? ' on' : ''}" data-l="${k}">${n}</button>`).join('');
+  document.title = t('title');
+  renderImgs(); renderFolder();
+  if (updateVer) document.querySelector('#updateBar span').textContent = t('update', {v:updateVer});
+}
+document.getElementById('langs').addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  lang = b.dataset.l; store.set('diplom.lang', lang); applyLang();
+});
+
+function save(){ store.set('diplom.data', JSON.stringify(data)); }
+FIELDS.forEach(id => {
+  const el = document.getElementById(id); el.value = data[id] ?? '';
+  el.addEventListener('input', () => { data[id] = el.value; save(); redraw(); });
+});
+const degEl = document.getElementById('deg');
+const markDeg = () => degEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === data.degree));
+degEl.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; data.degree = b.dataset.d; save(); markDeg(); redraw(); });
+markDeg();
+
+document.getElementById('nextBtn').onclick = () => {
+  ['name','res'].forEach(k => { data[k] = ''; document.getElementById(k).value = ''; });
+  save(); redraw(); document.getElementById('name').focus(); toast(t('cleared'), 'info');
+};
+
+/* ---------- Картинки ---------- */
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function renderImgs(){
+  const box = document.getElementById('imgs');
+  box.innerHTML = ['emblem','seal','sig'].map(k => `
+    <div class="img">
+      <div class="thumb">${imgs[k] ? `<img src="${imgs[k].src}">` : '<div class="ph"></div>'}</div>
+      <div class="name">${t(k)}</div>
+      <div class="btns">
+        <label class="btn sm">${t('upload')}<input type="file" accept="image/*" data-k="${k}"></label>
+        ${imgs[k] ? `<button class="btn sm link" data-rm="${k}">${t('remove')}</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+document.getElementById('imgs').addEventListener('change', async e => {
+  const inp = e.target.closest('input[data-k]'); if (!inp || !inp.files[0]) return;
+  const k = inp.dataset.k;
+  const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(inp.files[0]); });
+  try { imgs[k] = await loadImg(url); } catch { toast(t('imgBad'), 'err'); return; }
+  idb.set('img_' + k, url).catch(() => {});
+  renderImgs(); redraw(); toast(t('imgAdded', {n:t(k)}));
+});
+document.getElementById('imgs').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const k = b.dataset.rm; imgs[k] = null; idb.del('img_' + k).catch(() => {});
+  renderImgs(); redraw(); toast(t('imgRemoved', {n:t(k)}), 'info');
+});
+
+/* ---------- Папка и сохранение ---------- */
+const hasFS = 'showDirectoryPicker' in window;
+function renderFolder(){
+  document.getElementById('folderName').textContent = dirHandle ? dirHandle.name : (hasFS ? t('noFolder') : t('downloads'));
+}
+async function pickFolder(){
+  if (!hasFS){ toast(t('noApi'), 'err'); return null; }
+  try {
+    dirHandle = await window.showDirectoryPicker({id:'diplom', mode:'readwrite'});
+    await idb.set('dir', dirHandle); renderFolder(); toast(t('folderSet', {d:dirHandle.name}));
+    return dirHandle;
+  } catch (e) { if (e.name !== 'AbortError') toast(t('saveErr', {e:e.message}), 'err'); return null; }
+}
+document.getElementById('pickFolder').onclick = pickFolder;
+if (!hasFS) document.getElementById('pickFolder').classList.add('hide');
+
+function fileName(){
+  const clean = s => (s || '').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
+  const parts = ['Diplom', ROMAN[data.degree] + '-daraja', clean(data.name), clean(data.disc), data.dist ? clean(data.dist) + 'm' : ''].filter(Boolean);
+  return parts.join('_');
+}
+async function uniqueName(dir, base){
+  for (let i = 1; ; i++){
+    const n = i === 1 ? `${base}.jpg` : `${base} (${i}).jpg`;
+    try { await dir.getFileHandle(n); } catch { return n; }
+  }
+}
+const makeBlob = () => { draw(); return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93)); };
+const canShareFiles = (() => { try { return !!navigator.canShare && navigator.canShare({files:[new File([''], 'a.jpg', {type:'image/jpeg'})]}); } catch { return false; } })();
+if (canShareFiles) document.getElementById('shareBtn').classList.remove('hide');
+document.getElementById('shareBtn').onclick = async () => {
+  try {
+    const name = fileName() + '.jpg';
+    const file = new File([await makeBlob()], name, {type:'image/jpeg'});
+    await navigator.share({files:[file], title:name});
+    toast(t('shared', {f:name}));
+  } catch (e) { if (e.name !== 'AbortError') toast(t('saveErr', {e:e.message}), 'err'); }
+};
+document.getElementById('saveBtn').onclick = async () => {
+  try {
+    if (hasFS){
+      if (!dirHandle && !(await pickFolder())) return;
+      let perm = await dirHandle.queryPermission({mode:'readwrite'});
+      if (perm !== 'granted') perm = await dirHandle.requestPermission({mode:'readwrite'});
+      if (perm !== 'granted'){ toast(t('denied', {d:dirHandle.name}), 'err'); return; }
+    }
+    const blob = await makeBlob();
+    if (hasFS){
+      const name = await uniqueName(dirHandle, fileName());
+      const fh = await dirHandle.getFileHandle(name, {create:true});
+      const w = await fh.createWritable(); await w.write(blob); await w.close();
+      toast(t('saved', {f:name, d:dirHandle.name}));
+    } else {
+      const name = fileName() + '.jpg';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast(t('downloaded', {f:name}));
+    }
+  } catch (e) { toast(t('saveErr', {e:e.message}), 'err'); }
+};
+
+/* ---------- Обновления ---------- */
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++){ if ((x[i]||0) !== (y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
+async function checkUpdate(){
+  try {
+    const r = await fetch(UPDATE_URL + '?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return;
+    const j = await r.json();
+    if (j.version && newer(j.version, APP_VERSION)){
+      updateVer = j.version; updateUrl = j.url;
+      document.querySelector('#updateBar span').textContent = t('update', {v:updateVer});
+      document.getElementById('updateBar').classList.add('show');
+    }
+  } catch {}
+}
+const IS_WEB = location.protocol === 'https:' || location.hostname === 'localhost';
+document.getElementById('updateBtn').onclick = async () => {
+  if (IS_WEB){
+    try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {}
+    try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update())); } catch {}
+    location.reload();
+  } else if (updateUrl) window.open(updateUrl, '_blank');
+};
+
+/* ---------- Установка на телефон (PWA) ---------- */
+const APP_SITE = 'https://zairxon.github.io/diplom-updates/';
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installBtn = document.getElementById('installBtn');
+if (!standalone) installBtn.classList.remove('hide');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installBtn.classList.remove('hide'); });
+addEventListener('appinstalled', () => { installBtn.classList.add('hide'); toast(t('installed')); });
+function showSteps(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  document.getElementById('installSteps').innerHTML = t(ios ? 'stepsIos' : 'stepsOther').split('|').map(x => `<li>${x}</li>`).join('');
+  document.getElementById('installModal').classList.add('show');
+}
+document.getElementById('installOk').onclick = () => document.getElementById('installModal').classList.remove('show');
+document.getElementById('installModal').onclick = e => { if (e.target.id === 'installModal') e.currentTarget.classList.remove('show'); };
+installBtn.onclick = async () => {
+  if (installEvt){ installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === 'accepted') installBtn.classList.add('hide'); return; }
+  if (!IS_WEB){ toast(t('openingSite'), 'info'); setTimeout(() => location.href = APP_SITE, 600); return; }
+  showSteps();
+};
+if (IS_WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Старт ---------- */
+(async () => {
+  document.getElementById('ver').textContent = APP_VERSION;
+  applyLang();
+  draw();
+  try {
+    for (const k of ['emblem','seal','sig']){ const u = await idb.get('img_' + k); if (u) imgs[k] = await loadImg(u); }
+    dirHandle = (await idb.get('dir')) || null;
+  } catch {}
+  renderImgs(); renderFolder();
+  try { await Promise.all([document.fonts.load(`700 88px Cinzel`), document.fonts.load(`900 36px Cinzel`)]); } catch {}
+  draw();
+  checkUpdate(); setInterval(checkUpdate, 30 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
